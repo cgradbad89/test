@@ -1,0 +1,49 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: Google LLC
+Label: Google
+Suite: stable
+Codename: stable
+Version: 1.0
+Date: Thu, 17 Dec 2026 17:31:56 UTC
+Architectures: amd64 arm64
+Components: main
+Description: Google chrome-linux software repository
+MD5Sum:
+ 47e3b72770d238476c4639aad303e4c3 6207 main/binary-amd64/Packages
+ 2b37f3a973c80733d1c0d72276dea2e9 1408 main/binary-amd64/Packages.gz
+ 156e5ea7a0c6bed5973a68a45e546dc9 151 main/binary-amd64/Release
+ 49a142ca67791ec7b7a78103f6a4f760 6207 main/binary-arm64/Packages
+ 4bed5fa834ea5c00365d650b9e3b64fe 1406 main/binary-arm64/Packages.gz
+ fa9332f7f48fabf2a9015ece5b110dd6 151 main/binary-arm64/Release
+SHA1:
+ 8d059562b765b308c7f4b83d6581fc8f84b18076 6207 main/binary-amd64/Packages
+ 06b3de006d9eb2f690419eb1c0d0d327bf0b17a3 1408 main/binary-amd64/Packages.gz
+ 0f4348c2d4d7cc1f8e59b5934d87f1ca872f6e34 151 main/binary-amd64/Release
+ 5b99e95a120925beb08f3321b44b260ee36e4e9a 6207 main/binary-arm64/Packages
+ 8ee029b26a53ce74ad722fce93e8efc1936eed44 1406 main/binary-arm64/Packages.gz
+ 1192bce6bc4c2f641a0287ad41c6bd47e7b2e81d 151 main/binary-arm64/Release
+SHA256:
+ fed7f823090322fdd05bb579dff82f8fb1d05ea3349ba0bc29c44fd383b09b84 6207 main/binary-amd64/Packages
+ a56567a50a3b77a83b49c81a70799e1ae9d739d67151cb14fc34bda1fedf6fea 1408 main/binary-amd64/Packages.gz
+ c1e3c9318381862306adcdc4fd4fe2d85be8aa4c4f3dcbb40fce80413f588286 151 main/binary-amd64/Release
+ 7103662bcda6a23674150f16b723c7f1431fc0a3a9652895a936f59d65cb95f8 6207 main/binary-arm64/Packages
+ 70f8b64c6760762f12ecf1ea992141fbb0a6b42941782c7b238953762d0a5b01 1406 main/binary-arm64/Packages.gz
+ 0146ffd3e2f8867413c78a453f9fdf691a39b0c205f8d3f152c555cb2040c7da 151 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCAAdFiEEDiJZF0FGcPRELCUN/VM8B8JkZI8FAmskHKIACgkQ/VM8B8Jk
+ZI8dWQ/+Pi30D1RLlJ5gwDPpObpYN2PNLQZvoKTYa6JePkzI/UTWZu/F1ER6j1MW
+G+gGUsCQM0ePFrrF0ZVUg8F+zRqOTIxL6R0Pvo/sddTcixSeOQgwshhdVr1S/dA1
+MLDO8bw+QI+vZQ/PrNE5x2q37vXdjqsldJkpY5hvicP10J9CRSW3WW/U0YxMzoPZ
+Hqv1DFTnYOGqTs9ajNV5sxG2modf6JJZAA3XspQBNMbm5OIn/jexIz5+MvBy4wcR
+U00alD8vzcjXRWsbTFxdPepBQwVTgLyJ5nYFbnY5dS3VB0sVicS04GH1KPPENo2v
+4jsqu8S/OQ+etXNx6edwBrCT1Jgy0NR6+0rcLVI/C/Q3QVEwYw38GTBA7JfCdO8r
+PEvUjOg7dhf23r2x2qLrq0HkERsq1ymu2uFR2BE7VRq44wiKDVPfO8T5Fb5zSy7+
+jX1S8RtqRoKys0YC3kCRKnkDRkEoRnpXmTdf0XB1l1Zljio4cNxn85A/S85rP/pc
+++fG6dkGmelnJCdnu3J4p8kp+JtTCfLK/HnK2ZqTba9jRcyAy609auUHRhy6i6o8
+jirLGfwj29vlp4Er9DKSFnLqFlM4q6FxadmSKkaeqnwqFlAYRAgUjUdjPX6Xf0NE
+VhMp8OU09RgPS2lP+cY6buunn4ug3ClwDdtrUK+6AR+iPsqiW6k=
+=2LVC
+-----END PGP SIGNATURE-----

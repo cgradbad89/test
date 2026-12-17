@@ -1,0 +1,93 @@
+name: Isolated Runs verification v7
+'on':
+  push:
+    branches:
+      - codex/runs-9cba967c-browser-v7
+permissions: {}
+jobs:
+  verify:
+    if: >-
+      github.repository_id == '1200865418' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/codex/runs-9cba967c-browser-v7' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_number == '1' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify public bundle and run once
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'echo "STOP runner"' ERR
+          [[ $RUNNER_ENVIRONMENT == github-hosted && $RUNNER_ARCH == X64 ]] || { echo 'STOP runner'; exit 1; }
+          [[ $GITHUB_RUN_ATTEMPT == 1 && $GITHUB_RUN_NUMBER == 1 ]] || { echo 'STOP runner'; exit 1; }
+          [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ && $GITHUB_RUN_ID =~ ^[0-9]+$ ]] || { echo 'STOP runner'; exit 1; }
+          [[ $GITHUB_REPOSITORY == cgradbad89/test ]] || { echo 'STOP runner'; exit 1; }
+          [[ $GITHUB_REF == refs/heads/codex/runs-9cba967c-browser-v7 && $GITHUB_WORKFLOW_SHA == "$GITHUB_SHA" ]] || { echo 'STOP runner'; exit 1; }
+          [[ $GITHUB_WORKFLOW_REF == cgradbad89/test/.github/workflows/runs-9cba967c-browser-v7.yml@"$GITHUB_REF" ]] || { echo 'STOP runner'; exit 1; }
+          if proof=$(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 \
+            timeout -k 5s 240s bash -eu -o pipefail -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" 2>/dev/null <<'SHELL'
+          umask 077
+          trap 'exit 51' ERR
+          git init -q . || exit 51
+          timeout 30 git -c http.followRedirects=false -c credential.helper= fetch -q --no-tags --depth=1 https://github.com/cgradbad89/test.git "$1" || exit 51
+          trap 'exit 52' ERR
+          [[ $(git rev-parse FETCH_HEAD) == "$1" ]] || exit 52
+          header=$(git cat-file commit "$1") || exit 52
+          [[ $header == tree\ * && $header != *$'\nparent '* ]] || exit 52
+          git checkout --quiet --detach "$1" || exit 52
+          [[ $(git ls-files | wc -l) == 16 ]] || exit 52
+          [[ $(git ls-files -s | grep -c '^100644 ') == 16 ]] || exit 52
+          [[ -f .github/workflows/runs-9cba967c-browser-v7.yml && ! -e .github/workflows/runs.yml ]] || exit 52
+          echo 'fe8525de98272449d3eb14962c4bbd4318133eb84b67f0a5d52834b89bcffb71  checksums.txt' | sha256sum --check --status - || exit 52
+          sha256sum --check --status checksums.txt || exit 52
+          cd check || exit 52
+          trap - ERR
+          exec bash job.sh "$2"
+          SHELL
+          ); then
+            [[ "$proof" == 67a36160675313c0a36d1996f20f64702c9177162f926f6ae1811c3307d2d1fb ]] || { echo 'STOP runner'; exit 1; }
+          else
+            rc=$?
+            case "$rc" in
+              51) echo 'STOP fetch' ;;
+              52) echo 'STOP manifest' ;;
+              63) echo 'STOP publisher-authentication' ;;
+              64) echo 'STOP pinned-package-fetch' ;;
+              65) echo 'STOP signed-package-digest' ;;
+              66) echo 'STOP package-members' ;;
+              71) echo 'STOP pinned-node' ;;
+              72) echo 'STOP pinned-font' ;;
+              73) echo 'STOP pinned-zone' ;;
+              68)
+                checkpoint='^((os-platform|os-cgroup|os-private-net|os-apparmor|os-firewall|os-policy|os-families|os-canary-bind|os-canary|os-pipes|mount-namespace|mount-root|mount-tree|mount-devices|mount-code|mount-loader|mount-nss|mount-elf|mount-data|mount-tmp|mount-shm|mount-proc|mount-seal|mount-inventory|blank-transfer|blank-digest|sealed-digest|live-digest|live-complete|live-shutdown)|(chrome|observer)-(fork|setup|fds|namespace|pivot|detach|root|caps|uid|proc|exec|early-exit|image)|((observer-init|blank-version|blank-devtools|blank-authorize|fixture-inputs|fixture-bind-permit|fixture-bind|sealed-checkpoint|live-checkpoint|sealed-authorize|live-authorize)|(blank|inputs|sealed|live)-(policy|tree|parents|images|apparmor|pids|uid|flags|mount|renderer-image|renderer-user|renderer-pid|renderer-net|renderer-map|net|threads|caps|renderer-seccomp|renderer-count|stable|listener))(-(chrome|observer|both)-exit)?)$'
+                if [[ $proof =~ $checkpoint ]]; then
+                  printf 'STOP checkpoint %s\n' "$proof"
+                else
+                  echo 'STOP runner'
+                fi ;;
+              67)
+                if [[ $proof =~ ^p(0[0-9][0-9]|1[0-4][0-9]|15[0-4])-(stat|owner|device|symlink|writable|directory|traverse|regular|mode|ancestor|unstable|changed|size|digest|dependency|inventory|projection|elf|create|copy|cleanup|config)$ ]]; then
+                  printf 'STOP input %s\n' "$proof"
+                else
+                  echo 'STOP runner'
+                fi ;;
+              56) echo 'STOP chrome-package-inventory' ;;
+              58) echo 'STOP chrome-executable-baseline' ;;
+              59) echo 'STOP chrome-executable-projection' ;;
+              60) echo 'STOP chrome-executable-live' ;;
+              61) echo 'STOP chrome-executable-final' ;;
+              62) echo 'STOP chrome-package-final' ;;
+              43) echo 'STOP sandbox' ;;
+              44) echo 'STOP network' ;;
+              45) echo 'STOP browser assertions' ;;
+              46) echo 'STOP cleanup' ;;
+              *) echo 'STOP runner' ;;
+            esac
+            exit 1
+          fi
+          echo "Chrome 159.0.8154.107 sha256 $proof"
+          echo 'PASS blank verified before fixture, static Runs only, sandbox and loopback checked, 3 reloads, 6 reads, 1 command, late mirror and withdrawal hidden, cleanup_verified=1'
