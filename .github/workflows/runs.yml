@@ -1,0 +1,62 @@
+name: Isolated Runs verification
+'on':
+  push:
+    branches:
+      - codex/runs-9cba967c-once
+permissions: {}
+jobs:
+  verify:
+    if: >-
+      github.repository_id == '1200865418' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/codex/runs-9cba967c-once' &&
+      github.event.created == true && github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify public bundle and run once
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'echo "STOP runner"' ERR
+          [[ $RUNNER_ENVIRONMENT == github-hosted && $RUNNER_ARCH == X64 ]]
+          [[ $GITHUB_RUN_ATTEMPT == 1 && $GITHUB_RUN_NUMBER == 1 ]]
+          [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ && $GITHUB_RUN_ID =~ ^[0-9]+$ ]]
+          [[ $GITHUB_REPOSITORY == cgradbad89/test ]]
+          nodebin=$(command -v node)
+          if proof=$(env -i PATH=/usr/bin:/bin HOME=/nonexistent GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 \
+            timeout -k 5s 240s bash -eu -o pipefail -s -- "$GITHUB_SHA" "$GITHUB_RUN_ID" "$nodebin" 2>/dev/null <<'SHELL'
+          umask 077
+          trap 'exit 41' ERR
+          git init -q .
+          timeout 30 git -c http.followRedirects=false -c credential.helper= fetch -q --no-tags --depth=1 https://github.com/cgradbad89/test.git "$1"
+          [[ $(git rev-parse FETCH_HEAD) == "$1" ]]
+          [[ $(git cat-file commit "$1" | head -n2 | grep -c '^parent ' || true) == 0 ]]
+          git checkout --quiet --detach "$1"
+          [[ $(git ls-files | wc -l) == 12 ]]
+          [[ $(git ls-files -s | grep -c '^100644 ') == 12 ]]
+          echo '402a4c7db7a94f37ed1af8fdc764a8032b0d118f86e7173f30f80f1feb8642f1  checksums.txt' | sha256sum --check --status -
+          sha256sum --check --status checksums.txt
+          cd check
+          trap - ERR
+          exec bash job.sh "$2" "$3"
+          SHELL
+          ); then
+            [[ "$proof" =~ ^[0-9a-f]{64}$ ]]
+          else
+            rc=$?
+            case "$rc" in
+              41) echo 'STOP integrity' ;;
+              43) echo 'STOP sandbox' ;;
+              44) echo 'STOP network' ;;
+              45) echo 'STOP browser assertions' ;;
+              46) echo 'STOP cleanup' ;;
+              *) echo 'STOP runner' ;;
+            esac
+            exit 1
+          fi
+          echo "Chrome 158.0.8127.88 sha256 $proof"
+          echo 'PASS static Runs fixture only, sandbox and loopback checked, 3 reloads, 6 reads, 1 command, late mirror and withdrawal hidden, cleanup_verified=1'
